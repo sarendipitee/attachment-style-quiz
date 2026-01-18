@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECR Attachment Style Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .instructions h2 {
+            color: #667eea;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            background: #e9ecef;
+            height: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: var(--progress-width, 0%);
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            min-height: 300px;
+        }
+
+        .question.hidden {
+            display: none;
+        }
+
+        .question.fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .scale-container {
+            display: flex;
+            margin-top: 40px;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .scale-label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .scale-options {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .radio-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .radio-option label {
+            font-size: 0.9em;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .button-container.center {
+            justify-content: center;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            box-shadow: 0 5px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .question-counter {
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .score-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .score-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+
+        .score-interpretation {
+            color: #666;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .attachment-style {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .attachment-style h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .attachment-style p {
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .retake-btn {
+            margin-top: 20px;
+        }
+
+        .retake-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .scale-container {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            .scale-options {
+                flex: 1;
+                justify-content: space-between;
+                margin: 0 15px;
+            }
+
+            .scale-label {
+                min-width: auto;
+                text-align: center;
+                flex-shrink: 0;
+                font-size: 0.8em;
+            }
+        }
+
+        .references {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .references h2 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .references h3 {
+            color: #2c3e50;
+            font-size: 1.2em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .citation {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            font-size: 0.95em;
+            line-height: 1.8;
+        }
+
+        .citation-main {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-left: 4px solid #764ba2;
+        }
+
+        .references a {
+            color: #667eea;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .references a:hover {
+            text-decoration: underline;
+            color: #764ba2;
+        }
+
+        .resource-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .abstract {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #6c757d;
+        }
+
+        .abstract h4 {
+            color: #2c3e50;
+            font-size: 1em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .abstract p {
+            font-size: 0.9em;
+            line-height: 1.7;
+            color: #495057;
+            text-align: justify;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            #quiz-form {
+                display: none;
+            }
+
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ECR Attachment Style Quiz</h1>
+            <p>Experiences in Close Relationships - Revised</p>
+        </header>
+
+        <div class="instructions">
+            <h2>Instructions</h2>
+            <p>The following statements concern how you feel in romantic relationships. Please think about your current or most recent relationship, or if you have never been in a relationship, think about how you believe you would feel.</p>
+            <p>Respond to each statement by indicating how much you agree or disagree with it on a scale from 1 (Strongly Disagree) to 7 (Strongly Agree).</p>
+        </div>
+
+        <div id="quiz-form">
+            <div class="progress" id="progress-container"></div>
+            <div id="questions-container"></div>
+            <div class="button-container" id="nav-buttons">
+                <button id="prev-btn" class="btn-secondary" style="visibility: hidden;">Previous</button>
+                <button id="next-btn" disabled>Next</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="attachment-style" id="attachment-style"></div>
+            <div class="score-card">
+                <h3>Attachment-Related Anxiety</h3>
+                <div class="score-value" id="anxiety-score"></div>
+                <div class="score-interpretation" id="anxiety-interpretation"></div>
+            </div>
+            <div class="score-card">
+                <h3>Attachment-Related Avoidance</h3>
+                <div class="score-value" id="avoidance-score"></div>
+                <div class="score-interpretation" id="avoidance-interpretation"></div>
+            </div>
+            <div class="button-container center">
+                <button class="retake-btn" onclick="handleRetake()">Retake Quiz</button>
+            </div>
+        </div>
+
+        <div class="references">
+            <h2>References</h2>
+
+            <div class="citation citation-main">
+                Fraley, R. C., Waller, N. G., & Brennan, K. A. (2000). An item-response theory analysis of self-report measures of adult attachment. <em>Journal of Personality and Social Psychology, 78</em>, 350-365.
+            </div>
+
+            <h3>For More Information on Adult Attachment</h3>
+            <div class="resource-links">
+                <div class="citation">
+                    <a href="http://psychology.ucdavis.edu/labs/Shaver/measures.htm" target="_blank" rel="noopener noreferrer">http://psychology.ucdavis.edu/labs/Shaver/measures.htm</a>
+                </div>
+                <div class="citation">
+                    <a href="http://www.psych.uiuc.edu/~rcfraley/measures/ecrritems.htm" target="_blank" rel="noopener noreferrer">http://www.psych.uiuc.edu/~rcfraley/measures/ecrritems.htm</a>
+                </div>
+            </div>
+
+            <h3>Abstracts of Selected Related Articles</h3>
+
+            <div class="abstract">
+                <h4>Fraley, R. C., & Shaver, P. R. (2000). Adult romantic attachment: Theoretical developments, emerging controversies, and unanswered questions. <em>Review of General Psychology.</em></h4>
+                <p>
+                    The authors review the theory of romantic, or pair-bond, attachment as it was originally formulated by C. Hazan and P. R. Shaver in 1987 and describe how it has evolved over more than a decade. In addition, they discuss 5 issues related to the theory that need further clarification: (a) the nature of attachment relationships, (b) the evolution and function of attachment in adulthood, (c) models of individual differences in attachment, (d) continuity and change in attachment security, and (e) the integration of attachment, sex, and caregiving. In discussing these issues, they provide leads for future research and outline a more complete theory of romantic attachment.
+                </p>
+            </div>
+
+            <div class="abstract">
+                <h4>Fraley, R. C. (2002). Attachment stability from infancy to adulthood: Meta-analysis and dynamic modeling of development mechanisms. <em>Personality and Social Psychology Review, 6</em>, 123-151.</h4>
+                <p>
+                    A central tenet of attachment theory is that a person's attachment pattern in adulthood is a reflection of his or her attachment history—beginning with the person's earliest attachment relationships. However, the precise way in which early representations might shape adult attachment patterns is ambiguous, and different perspectives on this issue have evolved in the literature. According to the prototype perspective, representations of early experiences are retained over time and continue to play an influential role in attachment behavior throughout the life course. In contrast, the revisionist perspective holds that early representations are subject to modification on the basis of new experiences and therefore may or may not reflect patterns of attachment later in life. In this article, I explore and test mathematical models of each of these theoretical processes on the basis of longitudinal data obtained from meta-analysis. Results indicate that attachment security is moderately stable across the first 19 years of life and that patterns of stability are best accounted for by prototype dynamics.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ECR Quiz Questions Database
+        const questions = [
+            // Anxiety Scale (Items 1-18)
+            { id: 1, text: "I'm afraid that I will lose my partner's love.", scale: "anxiety", reverse: false },
+            { id: 2, text: "I often worry that my partner will not want to stay with me.", scale: "anxiety", reverse: false },
+            { id: 3, text: "I often worry that my partner doesn't really love me.", scale: "anxiety", reverse: false },
+            { id: 4, text: "I worry that romantic partners won't care about me as much as I care about them.", scale: "anxiety", reverse: false },
+            { id: 5, text: "I often wish that my partner's feelings for me were as strong as my feelings for him or her.", scale: "anxiety", reverse: false },
+            { id: 6, text: "I worry a lot about my relationships.", scale: "anxiety", reverse: false },
+            { id: 7, text: "When my partner is out of sight, I worry that he or she might become interested in someone else.", scale: "anxiety", reverse: false },
+            { id: 8, text: "When I show my feelings for romantic partners, I'm afraid they will not feel the same about me.", scale: "anxiety", reverse: false },
+            { id: 9, text: "I rarely worry about my partner leaving me.", scale: "anxiety", reverse: true },
+            { id: 10, text: "My romantic partner makes me doubt myself.", scale: "anxiety", reverse: false },
+            { id: 11, text: "I do not often worry about being abandoned.", scale: "anxiety", reverse: true },
+            { id: 12, text: "I find that my partner(s) don't want to get as close as I would like.", scale: "anxiety", reverse: false },
+            { id: 13, text: "Sometimes romantic partners change their feelings about me for no apparent reason.", scale: "anxiety", reverse: false },
+            { id: 14, text: "My desire to be very close sometimes scares people away.", scale: "anxiety", reverse: false },
+            { id: 15, text: "I'm afraid that once a romantic partner gets to know me, he or she won't like who I really am.", scale: "anxiety", reverse: false },
+            { id: 16, text: "It makes me mad that I don't get the affection and support I need from my partner.", scale: "anxiety", reverse: false },
+            { id: 17, text: "I worry that I won't measure up to other people.", scale: "anxiety", reverse: false },
+            { id: 18, text: "My partner only seems to notice me when I'm angry.", scale: "anxiety", reverse: false },
+
+            // Avoidance Scale (Items 19-36)
+            { id: 19, text: "I prefer not to show a partner how I feel deep down.", scale: "avoidance", reverse: false },
+            { id: 20, text: "I feel comfortable sharing my private thoughts and feelings with my partner.", scale: "avoidance", reverse: true },
+            { id: 21, text: "I find it difficult to allow myself to depend on romantic partners.", scale: "avoidance", reverse: false },
+            { id: 22, text: "I am very comfortable being close to romantic partners.", scale: "avoidance", reverse: true },
+            { id: 23, text: "I don't feel comfortable opening up to romantic partners.", scale: "avoidance", reverse: false },
+            { id: 24, text: "I prefer not to be too close to romantic partners.", scale: "avoidance", reverse: false },
+            { id: 25, text: "I get uncomfortable when a romantic partner wants to be very close.", scale: "avoidance", reverse: false },
+            { id: 26, text: "I find it relatively easy to get close to my partner.", scale: "avoidance", reverse: true },
+            { id: 27, text: "It's not difficult for me to get close to my partner.", scale: "avoidance", reverse: true },
+            { id: 28, text: "I usually discuss my problems and concerns with my partner.", scale: "avoidance", reverse: true },
+            { id: 29, text: "It helps to turn to my romantic partner in times of need.", scale: "avoidance", reverse: true },
+            { id: 30, text: "I tell my partner just about everything.", scale: "avoidance", reverse: true },
+            { id: 31, text: "I talk things over with my partner.", scale: "avoidance", reverse: true },
+            { id: 32, text: "I am nervous when partners get too close to me.", scale: "avoidance", reverse: false },
+            { id: 33, text: "I feel comfortable depending on romantic partners.", scale: "avoidance", reverse: true },
+            { id: 34, text: "I find it easy to depend on romantic partners.", scale: "avoidance", reverse: true },
+            { id: 35, text: "It's easy for me to be affectionate with my partner.", scale: "avoidance", reverse: true },
+            { id: 36, text: "My partner really understands me and my needs.", scale: "avoidance", reverse: true }
+        ];
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Store responses
+        const responses = {};
+        let currentQuestionIndex = 0;
+
+        // Shuffle questions on page load
+        const shuffledQuestions = shuffleArray(questions);
+
+        // Render current question
+        function renderCurrentQuestion() {
+            const container = document.getElementById('questions-container');
+            const question = shuffledQuestions[currentQuestionIndex];
+
+            const scaleOptions = [];
+            for (let i = 1; i <= 7; i++) {
+                const isChecked = responses[question.id] === i ? 'checked' : '';
+                scaleOptions.push(`
+                    <div class="radio-option">
+                        <input type="radio"
+                               id="q${question.id}_${i}"
+                               name="q${question.id}"
+                               value="${i}"
+                               ${isChecked}
+                               onchange="handleResponse(${question.id}, ${i})">
+                        <label for="q${question.id}_${i}">${i}</label>
+                    </div>
+                `);
+            }
+
+            container.innerHTML = `
+                <div class="question fade-in">
+                    <div class="question-text">
+                        <span class="question-number">Question ${currentQuestionIndex + 1} of 36</span>
+                        <br><br>
+                        ${question.text}
+                    </div>
+                    <div class="scale-container">
+                        <div class="scale-label">Strongly Disagree</div>
+                        <div class="scale-options">
+                            ${scaleOptions.join('')}
+                        </div>
+                        <div class="scale-label">Strongly Agree</div>
+                    </div>
+                </div>
+            `;
+
+            updateNavButtons();
+            updateProgress();
+        }
+
+        // Handle response
+        function handleResponse(questionId, value) {
+            responses[questionId] = parseInt(value);
+            updateNavButtons();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const answeredCount = Object.keys(responses).length;
+            const percentage = (answeredCount / 36) * 100;
+            const progressContainer = document.getElementById('progress-container');
+            progressContainer.style.setProperty('--progress-width', percentage + '%');
+        }
+
+        // Update navigation buttons
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+
+            // Show/hide previous button
+            prevBtn.style.visibility = currentQuestionIndex > 0 ? 'visible' : 'hidden';
+
+            // Enable/disable next button based on whether current question is answered
+            const isAnswered = responses[currentQuestion.id] !== undefined;
+            nextBtn.disabled = !isAnswered;
+
+            // Change next button text on last question
+            if (currentQuestionIndex === 35) {
+                nextBtn.textContent = isAnswered ? 'Submit Quiz' : 'Submit Quiz';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+
+        // Navigate to previous question
+        function goToPrevious() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        // Navigate to next question or submit
+        function goToNext() {
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+
+            if (responses[currentQuestion.id] === undefined) {
+                return; // Don't proceed if not answered
+            }
+
+            if (currentQuestionIndex < 35) {
+                currentQuestionIndex++;
+                renderCurrentQuestion();
+            } else {
+                // All questions answered, show results
+                displayResults();
+            }
+        }
+
+        // Calculate scores
+        function calculateScores() {
+            const anxietyItems = [];
+            const avoidanceItems = [];
+
+            // Process each question
+            questions.forEach(question => {
+                const rawScore = responses[question.id];
+                // Apply reverse-keying formula: reversed = 8 - original
+                const score = question.reverse ? (8 - rawScore) : rawScore;
+
+                if (question.scale === 'anxiety') {
+                    anxietyItems.push(score);
+                } else {
+                    avoidanceItems.push(score);
+                }
+            });
+
+            // Calculate averages
+            const anxietyScore = anxietyItems.reduce((a, b) => a + b, 0) / anxietyItems.length;
+            const avoidanceScore = avoidanceItems.reduce((a, b) => a + b, 0) / avoidanceItems.length;
+
+            return {
+                anxiety: anxietyScore,
+                avoidance: avoidanceScore
+            };
+        }
+
+        // Determine attachment style
+        function getAttachmentStyle(anxiety, avoidance) {
+            const anxietyLevel = anxiety >= 3.5 ? 'high' : 'low';
+            const avoidanceLevel = avoidance >= 3.5 ? 'high' : 'low';
+
+            if (anxietyLevel === 'low' && avoidanceLevel === 'low') {
+                return {
+                    style: 'Secure',
+                    description: 'You are comfortable with intimacy and autonomy. You can be emotionally close to others without worrying about being alone. You generally have positive views of yourself and others in relationships.'
+                };
+            } else if (anxietyLevel === 'high' && avoidanceLevel === 'low') {
+                return {
+                    style: 'Preoccupied (Anxious)',
+                    description: 'You desire high levels of intimacy and closeness, sometimes more than your partners may be comfortable with. You may worry about your relationships and seek reassurance from your partner. You value relationships highly but may doubt yourself.'
+                };
+            } else if (anxietyLevel === 'low' && avoidanceLevel === 'high') {
+                return {
+                    style: 'Dismissive-Avoidant',
+                    description: 'You value independence and self-sufficiency. You may be uncomfortable with emotional closeness and prefer to rely on yourself rather than others. You generally have a positive view of yourself but may dismiss the importance of close relationships.'
+                };
+            } else {
+                return {
+                    style: 'Fearful-Avoidant',
+                    description: 'You may want emotionally close relationships but find it difficult to trust or depend on others. You might worry about getting hurt if you allow yourself to become too close to others. This can create internal conflict between wanting and fearing intimacy.'
+                };
+            }
+        }
+
+        // Display results
+        function displayResults() {
+            const scores = calculateScores();
+            const attachmentInfo = getAttachmentStyle(scores.anxiety, scores.avoidance);
+
+            // Display attachment style
+            document.getElementById('attachment-style').innerHTML = `
+                <h2>Your Attachment Style: ${attachmentInfo.style}</h2>
+                <p>${attachmentInfo.description}</p>
+            `;
+
+            // Display anxiety score
+            document.getElementById('anxiety-score').textContent = scores.anxiety.toFixed(2);
+            document.getElementById('anxiety-interpretation').textContent =
+                scores.anxiety >= 3.5
+                    ? 'Higher anxiety: You may experience more worry and insecurity in relationships.'
+                    : 'Lower anxiety: You generally feel more secure and less worried in relationships.';
+
+            // Display avoidance score
+            document.getElementById('avoidance-score').textContent = scores.avoidance.toFixed(2);
+            document.getElementById('avoidance-interpretation').textContent =
+                scores.avoidance >= 3.5
+                    ? 'Higher avoidance: You may prefer more emotional distance and independence.'
+                    : 'Lower avoidance: You are generally comfortable with closeness and intimacy.';
+
+            // Show results, hide quiz
+            document.getElementById('quiz-form').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event handlers for navigation buttons
+        document.getElementById('prev-btn').addEventListener('click', goToPrevious);
+        document.getElementById('next-btn').addEventListener('click', goToNext);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentQuestionIndex > 0) {
+                goToPrevious();
+            } else if (e.key === 'ArrowRight') {
+                const currentQuestion = shuffledQuestions[currentQuestionIndex];
+                if (responses[currentQuestion.id] !== undefined) {
+                    goToNext();
+                }
+            }
+        });
+
+        // Handle retake quiz button
+        function handleRetake() {
+            location.reload();
+        }
+
+        // Initialize quiz
+        renderCurrentQuestion();
+    </script>
+</body>
+</html>
